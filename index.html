@@ -1,302 +1,35 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Furry Editor Wink v1</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+async function finishProcess() {
+    // ... (validasi input sama seperti sebelumnya) ...
     
-    <!-- EMAILJS SDK -->
-    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    btn.disabled = true; 
+    txt.innerText = "Menghubungkan Server Aman..."; 
     
-    <style>
-        :root {
-            --ios-blue: #007AFF; --ios-green: #34C759; --ios-red: #FF3B30;
-            --glass-surface: rgba(255, 255, 255, 0.65); --glass-border: rgba(255, 255, 255, 0.4);
-            --shadow-ios: 0 20px 60px -10px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.1) inset;
-        }
-        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-        body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background: url('https://i.imgur.com/EzKi3FH.jpeg') no-repeat center center fixed;
-            background-size: cover; min-height: 100vh; display: flex; justify-content: center; align-items: center;
-            padding: 24px; overflow: hidden;
-        }
-        body::before {
-            content: ''; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
-            background: linear-gradient(180deg, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0.5) 100%);
-            backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); z-index: -1;
-        }
-        .ios-card {
-            background: var(--glass-surface); backdrop-filter: blur(40px) saturate(180%);
-            -webkit-backdrop-filter: blur(40px) saturate(180%);
-            border: 1px solid var(--glass-border); border-top: 1px solid rgba(255, 255, 255, 0.8);
-            width: 100%; max-width: 380px; border-radius: 40px; box-shadow: var(--shadow-ios);
-            padding: 40px 28px; text-align: center; position: relative; overflow: hidden;
-            transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
-        }
-        .ios-card::after {
-            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 150px;
-            background: linear-gradient(180deg, rgba(255,255,255,0.4) 0%, transparent 100%);
-            pointer-events: none; border-radius: 40px 40px 0 0;
-        }
-        .music-indicator {
-            position: absolute; top: 24px; right: 24px; display: flex; align-items: flex-end; gap: 3px;
-            height: 16px; z-index: 10; opacity: 0.4; transition: opacity 0.3s ease;
-        }
-        .music-indicator.active { opacity: 1; }
-        .bar { width: 3px; background: var(--ios-blue); border-radius: 2px; animation: none; height: 4px; transition: height 0.2s; }
-        .music-indicator.active .bar { animation: eq 0.8s infinite ease-in-out alternate; }
-        .music-indicator.active .bar:nth-child(1) { animation-delay: 0.1s; }
-        .music-indicator.active .bar:nth-child(2) { animation-delay: 0.3s; }
-        .music-indicator.active .bar:nth-child(3) { animation-delay: 0.5s; }
-        .music-indicator.active .bar:nth-child(4) { animation-delay: 0.2s; }
-        @keyframes eq { 0% { height: 4px; opacity: 0.5; } 100% { height: 16px; opacity: 1; } }
-        
-        .profile-section { margin-bottom: 30px; position: relative; z-index: 2; }
-        .avatar-ring {
-            width: 96px; height: 96px; margin: 0 auto 16px; padding: 4px; border-radius: 50%;
-            background: linear-gradient(135deg, rgba(255,255,255,0.8), rgba(255,255,255,0.2));
-            box-shadow: 0 10px 30px rgba(0,122,255,0.15);
-        }
-        .avatar { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 3px solid white; display: block; }
-        .app-title { font-size: 24px; font-weight: 700; color: #000; letter-spacing: -0.5px; margin-bottom: 6px; }
-        .ios-badge {
-            font-size: 11px; font-weight: 600; color: var(--ios-blue);
-            background: rgba(0, 122, 255, 0.08); padding: 6px 14px; border-radius: 20px;
-            display: inline-block; letter-spacing: 0.3px; border: 0.5px solid rgba(0, 122, 255, 0.1);
-        }
-        .form-container { position: relative; min-height: 280px; z-index: 2; }
-        .step {
-            position: absolute; top: 0; left: 0; width: 100%;
-            opacity: 0; transform: translateX(30px) scale(0.95);
-            pointer-events: none; transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
-        }
-        .step.active { opacity: 1; transform: translateX(0) scale(1); pointer-events: all; position: relative; }
-        .step.exit-left { transform: translateX(-30px) scale(0.95); opacity: 0; }
-        
-        .input-group { margin-bottom: 16px; text-align: left; }
-        .ios-label { display: block; font-size: 13px; font-weight: 600; color: #3A3A3C; margin-bottom: 8px; margin-left: 12px; }
-        .ios-input {
-            width: 100%; padding: 16px 18px; background: rgba(255, 255, 255, 0.5);
-            border: 1px solid rgba(0, 0, 0, 0.05); border-radius: 18px;
-            font-family: inherit; font-size: 15px; color: #000; transition: all 0.3s ease;
-            box-shadow: inset 0 1px 3px rgba(0,0,0,0.02);
-        }
-        .ios-input:focus { background: rgba(255, 255, 255, 0.9); border-color: var(--ios-blue); outline: none; box-shadow: 0 0 0 4px rgba(0, 122, 255, 0.1); }
-        .ios-input::placeholder { color: #8E8E93; }
-        
-        .ios-btn {
-            width: 100%; padding: 18px; border: none; border-radius: 18px;
-            font-size: 16px; font-weight: 600; cursor: pointer;
-            transition: all 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-            display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 8px;
-        }
-        .ios-btn-primary { background: var(--ios-blue); color: white; box-shadow: 0 8px 20px -5px rgba(0, 122, 255, 0.4); }
-        .ios-btn-primary:active { transform: scale(0.96); filter: brightness(0.9); }
-        .ios-btn-primary:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
-        
-        .warning-box {
-            background: rgba(255, 213, 79, 0.15); border: 1px solid rgba(255, 213, 79, 0.3);
-            border-radius: 16px; padding: 14px; margin-bottom: 18px; text-align: left;
-            display: flex; align-items: flex-start; gap: 10px;
-        }
-        .warning-icon { color: #F5A623; flex-shrink: 0; margin-top: 2px; }
-        .warning-text { font-size: 12px; color: #5D4000; line-height: 1.5; font-weight: 500; }
-        .warning-text b { color: #3E2700; }
-        
-        .status-area { min-height: 24px; margin-top: 16px; font-size: 13px; font-weight: 500; z-index: 2; position: relative; }
-        .back-link { margin-top: 20px; font-size: 13px; color: #8E8E93; cursor: pointer; display: inline-block; transition: 0.2s; }
-        .back-link:hover { color: var(--ios-blue); }
-        
-        .spinner { width: 20px; height: 20px; border: 2.5px solid rgba(255,255,255,0.3); border-top-color: white; border-radius: 50%; animation: spin 0.8s linear infinite; display: none; }
-        @keyframes spin { to { transform: rotate(360deg); } }
-        
-        @media (max-width: 420px) {
-            .ios-card { padding: 30px 20px; border-radius: 32px; }
-            .avatar-ring { width: 80px; height: 80px; }
-            .app-title { font-size: 20px; }
-        }
-    </style>
-</head>
-<body>
-    <audio id="bg-music" loop preload="auto">
-        <source src="https://www.image2url.com/r2/default/audio/1798772994150-ad84a941-4578-4503-b25c-9bf77d1f7f39.mp3" type="audio/mpeg">
-    </audio>
-
-    <div class="ios-card">
-        <div class="music-indicator" id="music-vis">
-            <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
-        </div>
-        <div class="profile-section">
-            <div class="avatar-ring">
-                <img src="https://i.imgur.com/u4tF9ch.jpeg" alt="Furry Avatar" class="avatar">
-            </div>
-            <h1 class="app-title">Furry Editor Wink v1</h1>
-            <span class="ios-badge">SECURE VERIFICATION</span>
-        </div>
-
-        <div class="form-container">
-            <div id="step-1" class="step active">
-                <div class="input-group">
-                    <label class="ios-label">Nama Lengkap</label>
-                    <input type="text" id="inp-name" class="ios-input trigger-audio" placeholder="Masukkan nama lengkap Anda" autocomplete="name">
-                </div>
-                <div class="input-group">
-                    <label class="ios-label">Email Gmail</label>
-                    <input type="email" id="inp-email" class="ios-input trigger-audio" placeholder="nama@gmail.com" autocomplete="email">
-                </div>
-                <button onclick="goToStep2()" class="ios-btn ios-btn-primary trigger-audio" id="btn-step1">
-                    <div class="spinner" id="spin-1"></div>
-                    <span id="txt-1">Kirim Kode Verifikasi</span>
-                </button>
-            </div>
-
-            <div id="step-2" class="step">
-                <div class="warning-box">
-                    <svg class="warning-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
-                    <div class="warning-text">Cek folder <b>SPAM</b> atau <b>PROMOSI</b> di Gmail kamu. Salin kode unik yang dikirim oleh sistem Wink Official.</div>
-                </div>
-                <div class="input-group">
-                    <label class="ios-label">Kode Akses Premium</label>
-                    <input type="text" id="inp-code" class="ios-input trigger-audio" placeholder="Tempel kode dari email..." style="letter-spacing: 1px;">
-                </div>
-                <button onclick="finishProcess()" class="ios-btn ios-btn-primary trigger-audio" id="btn-step2">
-                    <div class="spinner" id="spin-2"></div>
-                    <span id="txt-2">Aktifkan Premium</span>
-                </button>
-                <div class="back-link" onclick="backToStep1()">← Kembali edit data</div>
-            </div>
-        </div>
-        <div class="status-area" id="global-status"></div>
-    </div>
-
-    <script>
-        // --- KONFIGURASI EMAILJS (WAJIB DIISI!) ---
-        // Ganti string di bawah ini dengan ID asli dari dashboard EmailJS kamu
-        const EMAILJS_PUBLIC_KEY = "GANTI_DENGAN_PUBLIC_KEY_KAMU"; 
-        const EMAILJS_SERVICE_ID = "GANTI_DENGAN_SERVICE_ID_KAMU"; 
-        const EMAILJS_TEMPLATE_ID = "GANTI_DENGAN_TEMPLATE_ID_KAMU"; 
-
-        // Inisialisasi EmailJS
-        (function(){
-            emailjs.init(EMAILJS_PUBLIC_KEY);
-        })();
-
-        // --- SMART AUDIO MANAGER ---
-        const music = document.getElementById('bg-music');
-        const vis = document.getElementById('music-vis');
-        let hasInteracted = false;
-
-        function tryPlayMusic() {
-            if (!hasInteracted) return;
-            music.play().then(() => vis.classList.add('active')).catch(e => console.log("Menunggu interaksi..."));
-        }
-        document.querySelectorAll('.trigger-audio').forEach(el => {
-            el.addEventListener('click', () => { hasInteracted = true; tryPlayMusic(); });
-            el.addEventListener('focus', () => { hasInteracted = true; tryPlayMusic(); });
-        });
-        document.body.addEventListener('touchstart', () => { hasInteracted = true; tryPlayMusic(); }, {once:true});
-        document.addEventListener('visibilitychange', () => {
-            if (document.hidden) { music.pause(); vis.classList.remove('active'); } 
-            else if (hasInteracted) { music.play(); vis.classList.add('active'); }
+    try {
+        // PANGGIL API VERCEL SENDIRI (AMAN & PRIVATE)
+        const response = await fetch('/api/send-email', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ 
+                name: userData.name, 
+                email: userData.email, 
+                code: code 
+            })
         });
 
-        // --- FORM LOGIC ---
-        let userData = {};
+        const data = await response.json();
 
-        function goToStep2() {
-            const name = document.getElementById('inp-name').value.trim();
-            const email = document.getElementById('inp-email').value.trim();
-            const status = document.getElementById('global-status');
-            const btn = document.getElementById('btn-step1');
-            const txt = document.getElementById('txt-1');
-            const spin = document.getElementById('spin-1');
-
-            if (!name || !email.includes('@gmail.com')) {
-                status.style.color = 'var(--ios-red)';
-                status.innerText = "⚠️ Nama Lengkap & Gmail wajib diisi dengan benar";
-                shakeCard(); return;
-            }
-            userData = { name, email };
-            
-            // Simulasi pengiriman kode (karena kita gak punya backend OTP sungguhan)
-            // Di dunia nyata, ini harusnya request ke server buat generate OTP
-            btn.disabled = true; txt.innerText = "Mengirim..."; spin.style.display = "block";
-            status.innerText = "";
-
-            setTimeout(() => {
-                document.getElementById('step-1').classList.remove('active');
-                document.getElementById('step-1').classList.add('exit-left');
-                setTimeout(() => {
-                    document.getElementById('step-2').classList.add('active');
-                    document.getElementById('step-1').classList.remove('exit-left');
-                    status.style.color = 'var(--ios-blue)';
-                    status.innerHTML = `✅ Kode simulasi dikirim ke<br><b>${email}</b>`;
-                    btn.disabled = false; txt.innerText = "Kirim Kode Verifikasi"; spin.style.display = "none";
-                }, 100);
-            }, 1800);
+        if (data.success) {
+            status.style.color = '#34C759';
+            status.innerHTML = `🎉 BERHASIL! Email asli dikirim via Vercel.<br>Cek Inbox/Spam ${userData.email}`;
+            txt.innerText = "Terkirim ✓";
+        } else {
+            throw new Error(data.error);
         }
-
-        async function finishProcess() {
-            const code = document.getElementById('inp-code').value.trim();
-            const status = document.getElementById('global-status');
-            const btn = document.getElementById('btn-step2');
-            const txt = document.getElementById('txt-2');
-            const spin = document.getElementById('spin-2');
-
-            if (!code) { status.style.color = 'var(--ios-red)'; status.innerText = "⚠️ Kode akses tidak boleh kosong"; shakeCard(); return; }
-
-            btn.disabled = true; txt.innerText = "Mengirim Email Asli..."; spin.style.display = "block";
-            status.innerText = "";
-
-            try {
-                // PARAMETER UNTUK TEMPLATE EMAILJS
-                const templateParams = {
-                    to_name: userData.name,
-                    to_email: userData.email,
-                    message: `Kode Akses Premium Anda: ${code}`,
-                    from_name: "Furry Editor Wink Official"
-                };
-
-                // TEMBAKKAN EMAIL ASLI
-                await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams);
-                
-                // SUKSES
-                status.style.color = 'var(--ios-green)';
-                status.innerHTML = `🎉 BERHASIL! Email asli telah dikirim ke<br><b>${userData.email}</b><br>Cek Inbox/Spam sekarang!`;
-                btn.style.background = 'var(--ios-green)';
-                btn.style.boxShadow = '0 8px 20px -5px rgba(52, 199, 89, 0.4)';
-                txt.innerText = "Terkirim ✓";
-                
-            } catch (error) {
-                // GAGAL
-                console.error('GAGAL KIRIM:', error);
-                status.style.color = 'var(--ios-red)';
-                status.innerText = "❌ Gagal kirim email. Cek koneksi atau konfigurasi EmailJS.";
-                shakeCard();
-                txt.innerText = "Coba Lagi";
-            } finally {
-                btn.disabled = false; spin.style.display = "none";
-            }
-        }
-
-        function backToStep1() {
-            document.getElementById('step-2').classList.remove('active');
-            document.getElementById('step-1').classList.add('active');
-            document.getElementById('global-status').innerText = "";
-        }
-
-        function shakeCard() {
-            const card = document.querySelector('.ios-card');
-            card.animate([
-                { transform: 'translateX(0)' }, { transform: 'translateX(-8px)' },
-                { transform: 'translateX(8px)' }, { transform: 'translateX(-4px)' },
-                { transform: 'translateX(4px)' }, { transform: 'translateX(0)' }
-            ], { duration: 400, easing: 'ease-in-out' });
-        }
-    </const EMAILJS_PUBLIC_KEY = "L22po_37HIU6pKQMV"; 
-const EMAILJS_SERVICE_ID = "service_kpfldvn"; 
-const EMAILJS_TEMPLATE_ID = "template_suuuv1e";>
-</body>
-</html>
+    } catch (err) {
+        status.style.color = 'red';
+        status.innerText = "❌ " + err.message;
+        txt.innerText = "Coba Lagi";
+    } finally {
+        btn.disabled = false;
+    }
+}
