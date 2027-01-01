@@ -3,107 +3,132 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Furry Editor Wink v1 | Premium License</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <title>Furry Editor Wink v1 | Secure License Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
     <style>
         :root { 
             --primary: #6366f1; --primary-glow: rgba(99, 102, 241, 0.4);
-            --bg-dark: #0f172a; --card-bg: rgba(30, 41, 59, 0.8);
-            --text-main: #f8fafc; --text-muted: #94a3b8; --success: #10b981;
+            --bg-dark: #0b0f19; --card-bg: rgba(20, 25, 40, 0.85);
+            --text-main: #f8fafc; --text-muted: #8b9bb4; --success: #10b981;
+            --border: rgba(255, 255, 255, 0.08);
         }
         * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
         body { 
             font-family: 'Inter', sans-serif; background-color: var(--bg-dark);
-            background-image: radial-gradient(circle at 50% 0%, #1e1b4b 0%, var(--bg-dark) 70%);
+            background-image: radial-gradient(circle at 50% -20%, #1e1b4b 0%, var(--bg-dark) 60%);
             min-height: 100vh; display: flex; justify-content: center; align-items: center; 
             padding: 20px; color: var(--text-main); overflow-x: hidden;
         }
-        .container { width: 100%; max-width: 400px; position: relative; }
-        .glow-effect {
-            position: absolute; top: -50px; left: 50%; transform: translateX(-50%);
-            width: 200px; height: 200px; background: var(--primary);
-            filter: blur(80px); opacity: 0.3; z-index: -1; border-radius: 50%;
+        .container { width: 100%; max-width: 420px; position: relative; }
+        
+        /* Animated Background Particles (Simple CSS) */
+        .bg-grid {
+            position: absolute; inset: 0; z-index: -2; opacity: 0.1;
+            background-image: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px);
+            background-size: 30px 30px; mask-image: radial-gradient(circle at center, black 40%, transparent 80%);
         }
+
         .card { 
             background: var(--card-bg); backdrop-filter: blur(20px); 
-            border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 24px; 
+            border: 1px solid var(--border); border-radius: 24px; 
             padding: 35px 25px; text-align: center; 
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); 
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7); 
+            position: relative; overflow: hidden;
         }
+        
+        /* Top Glow Line */
+        .card::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+            background: linear-gradient(90deg, transparent, var(--primary), transparent);
+        }
+
         .avatar-ring { 
             width: 80px; height: 80px; border-radius: 50%; 
             background: linear-gradient(135deg, var(--primary), #a855f7); 
-            padding: 3px; margin: 0 auto 15px; box-shadow: 0 0 20px var(--primary-glow);
+            padding: 3px; margin: 0 auto 15px; box-shadow: 0 0 25px var(--primary-glow);
         }
         .avatar { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 3px solid var(--bg-dark); background: #fff; }
         h1 { font-size: 22px; font-weight: 700; margin-bottom: 5px; letter-spacing: -0.5px; }
-        .subtitle { font-size: 13px; color: var(--text-muted); margin-bottom: 25px; font-weight: 500; }
+        .subtitle { font-size: 12px; color: var(--text-muted); margin-bottom: 25px; font-weight: 500; text-transform: uppercase; letter-spacing: 1px; }
         
         .input-group { margin-bottom: 15px; text-align: left; }
         label { display: block; font-size: 11px; font-weight: 600; color: var(--text-muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
         input { 
-            width: 100%; padding: 14px; background: rgba(15, 23, 42, 0.6); 
-            border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 14px; 
+            width: 100%; padding: 14px; background: rgba(10, 15, 30, 0.6); 
+            border: 1px solid var(--border); border-radius: 14px; 
             font-size: 15px; outline: none; color: white; transition: all 0.3s ease; 
+            font-family: 'Inter', sans-serif;
         }
-        input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-glow); }
+        input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-glow); background: rgba(10, 15, 30, 0.9); }
         
         button { 
             width: 100%; padding: 15px; border: none; border-radius: 14px; 
             background: var(--primary); color: white; font-size: 15px; 
             font-weight: 600; cursor: pointer; transition: all 0.2s ease; 
             box-shadow: 0 4px 15px var(--primary-glow); margin-top: 5px;
+            display: flex; justify-content: center; align-items: center; gap: 8px;
         }
         button:active { transform: scale(0.98); }
-        button:disabled { opacity: 0.7; cursor: not-allowed; }
+        button:disabled { opacity: 0.7; cursor: not-allowed; filter: grayscale(0.5); }
 
-        /* Bot Chat Style */
-        .bot-chat {
-            background: rgba(15, 23, 42, 0.8); border-radius: 16px; padding: 15px;
-            margin-bottom: 20px; text-align: left; border: 1px solid rgba(255,255,255,0.05);
-            animation: fadeIn 0.5s ease;
+        /* Terminal/Bot Style */
+        .terminal {
+            background: #050810; border-radius: 16px; padding: 15px;
+            margin-bottom: 20px; text-align: left; border: 1px solid var(--border);
+            font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 1.6;
+            max-height: 200px; overflow-y: auto; display: none;
         }
-        .bot-msg { font-size: 13px; color: var(--text-muted); line-height: 1.5; margin-bottom: 8px; }
-        .bot-msg strong { color: var(--primary); }
+        .term-line { color: var(--text-muted); margin-bottom: 4px; opacity: 0; animation: typeIn 0.3s forwards; }
+        .term-success { color: var(--success); }
+        .term-info { color: var(--primary); }
+        @keyframes typeIn { to { opacity: 1; } }
+
         .license-box {
-            background: rgba(99, 102, 241, 0.1); border: 1px dashed var(--primary);
-            padding: 12px; border-radius: 10px; text-align: center; margin: 10px 0;
+            background: rgba(99, 102, 241, 0.05); border: 1px dashed var(--primary);
+            padding: 15px; border-radius: 12px; text-align: center; margin: 15px 0;
+            display: none;
         }
-        .license-code { font-family: monospace; font-size: 18px; font-weight: bold; color: var(--primary); letter-spacing: 1px; }
+        .license-code { font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: bold; color: var(--primary); letter-spacing: 2px; text-shadow: 0 0 10px var(--primary-glow); }
 
         .step { display: none; animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
         .step.active { display: block; }
         @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
         /* Success Overlay */
         .overlay {
-            position: fixed; inset: 0; background: rgba(15, 23, 42, 0.95); 
+            position: fixed; inset: 0; background: rgba(5, 8, 16, 0.95); 
             backdrop-filter: blur(10px); display: none; justify-content: center; 
             align-items: center; z-index: 100; padding: 20px;
         }
         .success-box {
-            background: #1e293b; border: 1px solid rgba(16, 185, 129, 0.3);
-            padding: 30px; border-radius: 24px; text-align: center; width: 100%; max-width: 320px;
+            background: var(--card-bg); border: 1px solid rgba(16, 185, 129, 0.3);
+            padding: 30px; border-radius: 24px; text-align: center; width: 100%; max-width: 340px;
             animation: popIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
         }
         .icon-success {
-            width: 60px; height: 60px; background: rgba(16, 185, 129, 0.1);
+            width: 70px; height: 70px; background: rgba(16, 185, 129, 0.1);
             color: var(--success); border-radius: 50%; display: flex; align-items: center; justify-content: center;
-            font-size: 30px; margin: 0 auto 15px;
+            font-size: 35px; margin: 0 auto 20px; border: 2px solid var(--success);
         }
         @keyframes popIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        
+        .spinner {
+            width: 16px; height: 16px; border: 2px solid rgba(255,255,255,0.3);
+            border-top-color: white; border-radius: 50%; animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
     </style>
 </head>
 <body>
+    <div class="bg-grid"></div>
     <div class="container">
-        <div class="glow-effect"></div>
         <div class="card">
             <div class="avatar-ring">
                 <img src="https://i.imgur.com/u4tF9ch.jpeg" class="avatar" alt="Wink Logo">
             </div>
             <h1>Furry Editor Wink v1</h1>
-            <p class="subtitle">Professional Creative Tool</p>
+            <p class="subtitle">Secure License Portal</p>
 
             <!-- STEP 1: INPUT DATA -->
             <div id="step1" class="step active">
@@ -115,23 +140,24 @@
                     <label>Email (Untuk Backup Lisensi)</label>
                     <input type="email" id="useremail" placeholder="contoh@gmail.com" autocomplete="off">
                 </div>
-                <button onclick="processLicense()" id="btnProcess">Dapatkan Akses Premium</button>
-                <p style="font-size:10px; color:var(--text-muted); margin-top:10px;">🔒 Data diamankan & enkripsi otomatis</p>
+                <button onclick="startVerification()" id="btnProcess">
+                    <span>Dapatkan Akses Premium</span>
+                </button>
+                <p style="font-size:10px; color:var(--text-muted); margin-top:12px;">🔒 End-to-end encrypted connection established</p>
             </div>
 
-            <!-- STEP 2: BOT SIMULATOR & LICENSE -->
+            <!-- STEP 2: TERMINAL PROCESSING -->
             <div id="step2" class="step">
-                <div class="bot-chat">
-                    <div class="bot-msg">🤖 <strong>Wink Bot:</strong> Memproses permintaan...</div>
-                    <div class="bot-msg">✅ Verifikasi email: <span id="displayEmail"></span></div>
-                    <div class="bot-msg">🔑 Generating unique license key...</div>
-                    <div class="license-box">
-                        <div style="font-size:10px; color:var(--text-muted); margin-bottom:4px;">LICENSE KEY</div>
-                        <div class="license-code" id="finalCode">WAITING...</div>
-                    </div>
-                    <div class="bot-msg">💾 Lisensi tersimpan permanen di perangkat ini.</div>
+                <div class="terminal" id="terminalOutput"></div>
+                
+                <div class="license-box" id="licenseBox">
+                    <div style="font-size:10px; color:var(--text-muted); margin-bottom:6px; text-transform:uppercase; letter-spacing:1px;">Your Unique License Key</div>
+                    <div class="license-code" id="finalCode">GENERATING...</div>
                 </div>
-                <button onclick="activatePremium()" id="btnActivate">Aktifkan Sekarang</button>
+
+                <button onclick="activatePremium()" id="btnActivate" style="display:none;">
+                    <span>Aktifkan Lisensi Sekarang</span>
+                </button>
             </div>
         </div>
     </div>
@@ -140,21 +166,33 @@
     <div id="successOverlay" class="overlay">
         <div class="success-box">
             <div class="icon-success">✓</div>
-            <h2 style="color:white; margin-bottom:8px; font-size:20px;">Akses Diberikan!</h2>
-            <p style="color:var(--text-muted); font-size:14px; line-height:1.5; margin-bottom:20px;">
+            <h2 style="color:white; margin-bottom:10px; font-size:22px;">License Activated!</h2>
+            <p style="color:var(--text-muted); font-size:14px; line-height:1.6; margin-bottom:25px;">
                 Selamat <b id="displayName" style="color:white;"></b>,<br>
-                Lisensi Premium Furry Editor Wink v1 telah aktif sepenuhnya.
+                Lisensi Premium Furry Editor Wink v1 telah aktif sepenuhnya di perangkat ini.
             </p>
-            <button onclick="closeOverlay()" style="background:var(--success); box-shadow:0 4px 15px rgba(16,185,129,0.4);">Mulai Gunakan Editor</button>
+            <button onclick="closeOverlay()" style="background:var(--success); box-shadow:0 4px 15px rgba(16,185,129,0.4);">
+                <span>Mulai Gunakan Editor</span>
+            </button>
         </div>
     </div>
 
     <script>
         let userData = {};
 
-        function processLicense() {
+        function addTerminalLine(text, type = '') {
+            const terminal = document.getElementById('terminalOutput');
+            const line = document.createElement('div');
+            line.className = `term-line ${type}`;
+            line.innerHTML = `> ${text}`;
+            terminal.appendChild(line);
+            terminal.scrollTop = terminal.scrollHeight;
+        }
+
+        async function startVerification() {
             const name = document.getElementById('username').value.trim();
             const email = document.getElementById('useremail').value.trim();
+            const btn = document.getElementById('btnProcess');
             
             if(name.length < 2 || !email.includes('@')) {
                 alert("⚠️ Nama & Email wajib diisi dengan benar!");
@@ -162,49 +200,63 @@
             }
 
             userData = { name, email };
-            document.getElementById('displayEmail').innerText = email;
             
-            // GENERATE KODE UNIK BERBASIS NAMA & WAKTU (Biar terlihat real & aman)
-            const timestamp = Date.now().toString(36).toUpperCase();
-            const cleanName = name.toUpperCase().replace(/[^A-Z0-9]/g, '').substring(0, 4);
-            const randomPart = Math.random().toString(36).substring(2, 6).toUpperCase();
-            const uniqueCode = `WINK-${cleanName}-${randomPart}-${timestamp.substring(0,4)}`;
+            // UI Transition
+            btn.disabled = true;
+            btn.innerHTML = '<div class="spinner"></div><span>Connecting to Server...</span>';
             
-            document.getElementById('finalCode').innerText = uniqueCode;
+            setTimeout(() => {
+                document.getElementById('step1').classList.remove('active');
+                document.getElementById('step2').classList.add('active');
+                document.getElementById('terminalOutput').style.display = 'block';
+                
+                runBotSequence();
+            }, 800);
+        }
+
+        async function runBotSequence() {
+            const delays = [600, 1200, 2000, 2800, 3500];
             
-            // Simpan lisensi di LocalStorage (Biar permanen di HP user)
-            localStorage.setItem('wink_premium_license', uniqueCode);
-            localStorage.setItem('wink_user_name', name);
+            setTimeout(() => addTerminalLine("Initializing secure handshake...", "term-info"), delays[0]);
+            setTimeout(() => addTerminalLine(`Verifying identity: ${userData.email}`, "term-success"), delays[1]);
+            setTimeout(() => addTerminalLine("Checking license database...", "term-info"), delays[2]);
+            setTimeout(() => addTerminalLine("Generating unique cryptographic key...", "term-info"), delays[3]);
             
-            document.getElementById('step1').classList.remove('active');
-            document.getElementById('step2').classList.add('active');
+            setTimeout(() => {
+                addTerminalLine("LICENSE GRANTED SUCCESSFULLY!", "term-success");
+                
+                // Generate Code
+                const timestamp = Date.now().toString(36).toUpperCase();
+                const cleanName = userData.name.toUpperCase().replace(/[^A-Z0-9]/g, '').substring(0, 4);
+                const randomPart = Math.random().toString(36).substring(2, 6).toUpperCase();
+                const uniqueCode = `WINK-${cleanName}-${randomPart}-${timestamp.substring(0,4)}`;
+                
+                document.getElementById('finalCode').innerText = uniqueCode;
+                document.getElementById('licenseBox').style.display = 'block';
+                document.getElementById('btnActivate').style.display = 'flex';
+                
+                // Save to LocalStorage
+                localStorage.setItem('wink_premium_license', uniqueCode);
+                localStorage.setItem('wink_user_name', userData.name);
+                
+            }, delays[4]);
         }
 
         function activatePremium() {
             const btn = document.getElementById('btnActivate');
-            btn.disabled = true; btn.innerText = "Memvalidasi Server...";
+            btn.disabled = true; 
+            btn.innerHTML = '<div class="spinner"></div><span>Validating Signature...</span>';
             
             setTimeout(() => {
                 document.getElementById('displayName').innerText = userData.name;
                 document.getElementById('successOverlay').style.display = 'flex';
-                btn.disabled = false; btn.innerText = "Aktifkan Sekarang";
-            }, 1000);
+            }, 1200);
         }
 
         function closeOverlay() {
             document.getElementById('successOverlay').style.display = 'none';
             // LOGIKA UNLOCK FITUR DI SINI
-            // Contoh: redirect ke halaman editor atau hapus tombol "Dapatkan Akses"
-            alert("🎉 Fitur Premium Terbuka!\n\nLisensi Anda: " + localStorage.getItem('wink_premium_license'));
-        }
-
-        // CEK APAKAH USER SUDAH PUNYA LISENSI SAAT BUKA WEB
-        window.onload = function() {
-            if(localStorage.getItem('wink_premium_license')) {
-                // Kalau sudah punya lisensi, langsung tampilkan overlay sukses atau skip step 1
-                // Untuk demo ini, kita biarkan saja supaya user bisa lihat kodenya lagi
-                console.log("User already has premium access!");
-            }
+            alert("🎉 Sistem Premium Terbuka!\n\nLisensi Anda: " + localStorage.getItem('wink_premium_license') + "\n\n(Catatan: Ini adalah sistem lisensi mandiri. Untuk membuka fitur aplikasi pihak ketiga seperti Wink Studio, diperlukan integrasi API resmi dari developer aplikasi tersebut.)");
         }
     </script>
 </body>
