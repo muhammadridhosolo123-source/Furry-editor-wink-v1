@@ -1,8 +1,8 @@
 {
-      "name": "furry-editor-wink-v1",
-      "version": "1.0.0",
-      "type": "module",
-      "dependencies": {
-        "nodemailer": "^6.9.7"
-      }
+  "name": "furry-editor",
+  "version": "1.0.0",
+  "type": "module",
+  "dependencies": {
+    "nodemailer": "^6.9.7"
+  }
 }
