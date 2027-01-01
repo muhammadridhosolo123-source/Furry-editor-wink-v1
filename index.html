@@ -5,6 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Furry Editor Wink v1</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- EMAILJS SDK (Wajib Ada Buat Kirim Email Asli) -->
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    
     <style>
         :root {
             --ios-blue: #007AFF; --ios-green: #34C759; --ios-red: #FF3B30;
@@ -168,6 +172,17 @@
     </div>
 
     <script>
+        // --- KONFIGURASI EMAILJS (WAJIB DIISI!) ---
+        // Ganti string di bawah ini dengan ID asli dari dashboard EmailJS kamu
+        const EMAILJS_PUBLIC_KEY = "GANTI_DENGAN_PUBLIC_KEY_KAMU"; 
+        const EMAILJS_SERVICE_ID = "GANTI_DENGAN_SERVICE_ID_KAMU"; 
+        const EMAILJS_TEMPLATE_ID = "GANTI_DENGAN_TEMPLATE_ID_KAMU"; 
+
+        // Inisialisasi EmailJS
+        (function(){
+            emailjs.init(EMAILJS_PUBLIC_KEY);
+        })();
+
         // --- SMART AUDIO MANAGER ---
         const music = document.getElementById('bg-music');
         const vis = document.getElementById('music-vis');
@@ -189,8 +204,6 @@
 
         // --- FORM LOGIC ---
         let userData = {};
-        // GANTI URL INI DENGAN URL RAILWAY KAMU SETELAH DEPLOY
-        const BACKEND_URL = "https://wink-furry-editor-prem1-production.up.railway.app"; 
 
         function goToStep2() {
             const name = document.getElementById('inp-name').value.trim();
@@ -206,6 +219,9 @@
                 shakeCard(); return;
             }
             userData = { name, email };
+            
+            // Simulasi pengiriman kode (karena kita gak punya backend OTP sungguhan)
+            // Di dunia nyata, ini harusnya request ke server buat generate OTP
             btn.disabled = true; txt.innerText = "Mengirim..."; spin.style.display = "block";
             status.innerText = "";
 
@@ -231,29 +247,35 @@
 
             if (!code) { status.style.color = 'var(--ios-red)'; status.innerText = "⚠️ Kode akses tidak boleh kosong"; shakeCard(); return; }
 
-            btn.disabled = true; txt.innerText = "Menghubungkan Server..."; spin.style.display = "block";
+            btn.disabled = true; txt.innerText = "Mengirim Email Asli..."; spin.style.display = "block";
             status.innerText = "";
 
             try {
-                const response = await fetch(`${BACKEND_URL}/api/premium/activate`, {
-                    method: 'POST', headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ name: userData.name, email: userData.email, code })
-                });
-                const data = await response.json();
+                // PARAMETER UNTUK TEMPLATE EMAILJS
+                const templateParams = {
+                    to_name: userData.name,
+                    to_email: userData.email,
+                    message: `Kode Akses Premium Anda: ${code}`,
+                    from_name: "Furry Editor Wink Official"
+                };
 
-                if (data.success) {
-                    status.style.color = 'var(--ios-green)';
-                    status.innerHTML = `🎉 Selamat ${userData.name}!<br>Email konfirmasi telah dikirim.`;
-                    btn.style.background = 'var(--ios-green)';
-                    btn.style.boxShadow = '0 8px 20px -5px rgba(52, 199, 89, 0.4)';
-                    txt.innerText = "Berhasil Diaktifkan ✓";
-                } else {
-                    throw new Error(data.error);
-                }
-            } catch (err) {
+                // TEMBAKKAN EMAIL ASLI
+                await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams);
+                
+                // SUKSES
+                status.style.color = 'var(--ios-green)';
+                status.innerHTML = `🎉 BERHASIL! Email asli telah dikirim ke<br><b>${userData.email}</b><br>Cek Inbox/Spam sekarang!`;
+                btn.style.background = 'var(--ios-green)';
+                btn.style.boxShadow = '0 8px 20px -5px rgba(52, 199, 89, 0.4)';
+                txt.innerText = "Terkirim ✓";
+                
+            } catch (error) {
+                // GAGAL
+                console.error('GAGAL KIRIM:', error);
                 status.style.color = 'var(--ios-red)';
-                status.innerText = `⚠️ ${err.message}`;
+                status.innerText = "❌ Gagal kirim email. Cek koneksi atau konfigurasi EmailJS.";
                 shakeCard();
+                txt.innerText = "Coba Lagi";
             } finally {
                 btn.disabled = false; spin.style.display = "none";
             }
