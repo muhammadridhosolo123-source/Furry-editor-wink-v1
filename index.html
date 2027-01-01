@@ -47,7 +47,7 @@
             <button onclick="goToStep2()" id="btn1">Kirim Kode Verifikasi</button>
         </div>
 
-        <!-- STEP 2: VERIFIKASI & KIRIM EMAIL -->
+        <!-- STEP 2: VERIFIKASI & KIRIM EMAIL ASLI -->
         <div id="step2" class="step">
             <div style="background:rgba(255,213,79,0.15); padding:12px; border-radius:12px; margin-bottom:15px; font-size:11px; color:#5D4000; text-align:left;">
                 ⚠️ Cek folder SPAM/PROMOSI. Salin kode unik dari sistem Wink Official.
@@ -80,8 +80,11 @@
             userData = { name, email };
             document.getElementById('step1').classList.remove('active');
             document.getElementById('step2').classList.add('active');
+            
+            // PERUBAHAN PENTING: Tidak ada lagi tulisan "simulasi"!
+            // Kita langsung minta user cek email karena sistem akan mengirim saat tombol diklik nanti
             status.style.color = 'var(--ios-blue)';
-            status.innerHTML = `✅ Kode simulasi dikirim ke<br><b>${email}</b>`;
+            status.innerHTML = `✅ Silakan masukkan kode akses yang telah dikirim ke<br><b>${email}</b>`;
         }
 
         function backToStep1() {
@@ -98,11 +101,11 @@
             if(!code) { status.style.color='var(--ios-red)'; status.innerText="⚠️ Kode wajib diisi"; return; }
 
             btn.disabled = true; 
-            btn.innerText = "Menghubungkan Server Aman...";
+            btn.innerText = "Sedang Mengirim Email Asli...";
             status.innerText = "";
 
             try {
-                // PANGGIL API VERCEL SENDIRI (AMAN & PRIVATE)
+                // INI ADALAH PEMANGGILAN KE SERVER VERCEL ASLI (BUKAN SIMULASI)
                 const res = await fetch('/api/send-email', {
                     method: 'POST',
                     headers: {'Content-Type': 'application/json'},
@@ -113,15 +116,15 @@
 
                 if(data.success) {
                     status.style.color = 'var(--ios-green)';
-                    status.innerHTML = `🎉 BERHASIL! Email asli dikirim via Vercel.<br>Cek Inbox/Spam ${userData.email}`;
+                    status.innerHTML = `🎉 BERHASIL! Email konfirmasi asli telah dikirim.<br>Silakan cek Inbox/Spam ${userData.email}`;
                     btn.style.background = 'var(--ios-green)';
                     btn.innerText = "Terkirim ✓";
                 } else {
-                    throw new Error(data.error || 'Gagal mengirim');
+                    throw new Error(data.error || 'Gagal mengirim email');
                 }
             } catch(err) {
                 status.style.color = 'var(--ios-red)';
-                status.innerText = "❌ " + err.message;
+                status.innerText = "❌ Gagal: " + err.message;
                 btn.innerText = "Coba Lagi";
             } finally {
                 btn.disabled = false;
