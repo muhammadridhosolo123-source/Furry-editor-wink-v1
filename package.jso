@@ -1,7 +1,4 @@
 {
   "name": "furry-editor",
-  "version": "1.0.0",
-  "dependencies": {
-    "sib-api-v3-sdk": "^8.5.0"
-  }
+  "version": "1.0.0"
 }
