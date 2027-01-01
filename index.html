@@ -81,8 +81,7 @@
             document.getElementById('step1').classList.remove('active');
             document.getElementById('step2').classList.add('active');
             
-            // PERUBAHAN PENTING: Tidak ada lagi tulisan "simulasi"!
-            // Kita langsung minta user cek email karena sistem akan mengirim saat tombol diklik nanti
+            // Pesan realistis tanpa simulasi
             status.style.color = 'var(--ios-blue)';
             status.innerHTML = `✅ Silakan masukkan kode akses yang telah dikirim ke<br><b>${email}</b>`;
         }
@@ -101,11 +100,11 @@
             if(!code) { status.style.color='var(--ios-red)'; status.innerText="⚠️ Kode wajib diisi"; return; }
 
             btn.disabled = true; 
-            btn.innerText = "Sedang Mengirim Email Asli...";
+            btn.innerText = "Sedang Menghubungkan Server...";
             status.innerText = "";
 
             try {
-                // INI ADALAH PEMANGGILAN KE SERVER VERCEL ASLI (BUKAN SIMULASI)
+                // PANGGIL API VERCEL SENDIRI (BUKAN SIMULASI)
                 const res = await fetch('/api/send-email', {
                     method: 'POST',
                     headers: {'Content-Type': 'application/json'},
